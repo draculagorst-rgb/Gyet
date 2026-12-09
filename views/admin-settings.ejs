@@ -5,10 +5,13 @@
 
 <form method="POST" action="/admin/settings" class="auth-form wide">
   <h2>Noms des espaces</h2>
-  <label class="muted small">Espace 1 (animes)</label>
+  <label class="muted small">Espace 1 (vidéos)</label>
   <input name="space_anime" maxlength="40" value="<%= spaces.anime %>" placeholder="<%= defaults.anime %>" required>
   <label class="muted small">Espace 2 (communauté)</label>
   <input name="space_community" maxlength="40" value="<%= spaces.community %>" placeholder="<%= defaults.community %>" required>
+  <h2>WhatsApp</h2>
+  <label class="muted small">Lien de la chaîne WhatsApp (le bouton n'apparaît que s'il y a un lien)</label>
+  <input type="url" name="wa_channel" maxlength="300" value="<%= waChannel %>" placeholder="https://whatsapp.com/channel/...">
   <% if (user.role === 'owner') { %>
     <h2>🚀 Boost</h2>
     <label class="small"><input type="checkbox" name="boost_admins" value="1" style="width:auto" <%= boostAdmins ? 'checked' : '' %>> Autoriser aussi les autres admins</label>
