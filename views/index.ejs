@@ -18,7 +18,7 @@
 <% } %>
 
 <form class="search" method="GET" action="/">
-  <input type="text" name="q" placeholder="Rechercher un anime..." value="<%= q %>">
+  <input type="text" name="q" placeholder="Rechercher une vidéo..." value="<%= q %>">
   <input type="hidden" name="genre" value="<%= genre %>">
   <button class="btn">Rechercher</button>
 </form>
@@ -32,12 +32,12 @@
 
 <% if (hasFilter) { %>
   <h2>Résultats<%= genre ? ' · ' + genre : '' %><%= q ? ' · « ' + q + ' »' : '' %> <span class="muted small">(<%= results.length %>)</span></h2>
-  <% if (!results.length) { %><p class="muted">Aucun anime trouvé.</p><% } %>
+  <% if (!results.length) { %><p class="muted">Aucune vidéo trouvée.</p><% } %>
   <div class="grid">
     <% results.forEach(a => { %><%- include('partials/anime-card', { a, rank: 0 }) %><% }) %>
   </div>
 <% } else { %>
-  <% if (!total) { %><p class="muted">Aucun anime pour le moment.</p><% } %>
+  <% if (!total) { %><p class="muted">Aucune vidéo pour le moment.</p><% } %>
   <% rows.forEach(r => { %>
     <section class="row-section">
       <div class="row-head">
