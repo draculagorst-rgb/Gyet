@@ -1,5 +1,5 @@
-<%- include('partials/header', { title: 'Formulaire anime' }) %>
-<h1><%= anime && anime.id ? 'Modifier' : 'Nouvel' %> anime</h1>
+<%- include('partials/header', { title: 'Formulaire vidéo' }) %>
+<h1><%= anime && anime.id ? 'Modifier la' : 'Nouvelle' %> vidéo</h1>
 
 <% if (error) { %><p class="error"><%= error %></p><% } %>
 
@@ -8,7 +8,7 @@
   <input name="title" placeholder="Titre" value="<%= anime && anime.title ? anime.title : '' %>" required>
   <textarea name="synopsis" placeholder="Synopsis" rows="5"><%= anime && anime.synopsis ? anime.synopsis : '' %></textarea>
   <input name="genres" placeholder="Thèmes séparés par des virgules (Combat, Magie, Isekai)" value="<%= anime && anime.genres ? anime.genres : '' %>">
-  <p class="muted small">Chaque thème crée une rangée sur l'accueil : les animes avec le même thème (ex. Combat, Magie, Isekai) sont regroupés ensemble.</p>
+  <p class="muted small">Chaque thème crée une rangée sur l'accueil : les vidéos avec le même thème (ex. Combat, Magie, Isekai) sont regroupés ensemble.</p>
   <input type="number" name="year" placeholder="Année" value="<%= anime && anime.year ? anime.year : '' %>">
   <select name="status">
     <% ['En cours', 'Terminé'].forEach(s => { %>
