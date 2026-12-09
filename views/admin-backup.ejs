@@ -7,12 +7,12 @@
 <% if (!enabled) { %>
   <p class="error">Sauvegarde non configurée. Ajoute <code>GITHUB_TOKEN</code> et <code>GITHUB_BACKUP_REPO</code> dans les variables d'environnement Render.</p>
 <% } else { %>
-  <p class="muted">Sont sauvegardés sur GitHub : les <strong>membres</strong> (pseudo, email, mot de passe haché, rôle, bannissement), les <strong>fiches d'animes</strong>, les <strong>commentaires</strong> et les <strong>notes</strong>. Envoi automatique à chaque changement et toutes les 6 heures. Les <strong>fichiers</strong> (vidéos, couvertures, photos, avatars, médias de la Communauté) sont envoyés à part, en arrière-plan.</p>
+  <p class="muted">Sont sauvegardés sur GitHub : les <strong>membres</strong> (pseudo, email, mot de passe haché, rôle, bannissement), les <strong>fiches de vidéos</strong>, les <strong>commentaires</strong> et les <strong>notes</strong>. Envoi automatique à chaque changement et toutes les 6 heures. Les <strong>fichiers</strong> (vidéos, couvertures, photos, avatars, médias de la Communauté) sont envoyés à part, en arrière-plan.</p>
 
   <% if (last) { %>
     <p>Dernier essai : <strong><%= last.date %></strong> :
       <% if (last.ok) { %>
-        ✅ <%= last.users %> membres, <%= last.animes %> animes, <%= last.comments %> commentaires, <%= last.ratings %> notes
+        ✅ <%= last.users %> membres, <%= last.animes %> vidéos, <%= last.comments %> commentaires, <%= last.ratings %> notes
       <% } else { %>
         ❌ <%= last.error %>
       <% } %>
