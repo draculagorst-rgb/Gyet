@@ -11,7 +11,7 @@
 </div>
 
 <p class="btn-row">
-  <a class="btn" href="/admin/anime/new">+ Nouvel anime</a>
+  <a class="btn" href="/admin/anime/new">+ Nouvelle vidéo</a>
   <a class="btn" href="/admin/users">👥 Gérer les membres</a>
   <a class="btn" href="/c/admin">🌐 <%= spaces.community %></a>
   <a class="btn" href="/admin/settings">⚙ Paramètres</a>
@@ -26,7 +26,7 @@
       <td class="actions">
         <a href="/admin/anime/<%= a.id %>/episodes">Épisodes &amp; photos</a>
         <a href="/admin/anime/<%= a.id %>/edit">Modifier</a>
-        <form method="POST" action="/admin/anime/<%= a.id %>/delete" onsubmit="return confirm('Supprimer cet anime et tous ses épisodes ?')">
+        <form method="POST" action="/admin/anime/<%= a.id %>/delete" onsubmit="return confirm('Supprimer cette vidéo et tous ses épisodes ?')">
           <button class="link-danger">Supprimer</button>
         </form>
       </td>
