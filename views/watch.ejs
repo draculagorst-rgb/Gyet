@@ -1,0 +1,91 @@
+<%- include('partials/header', { title: anime.title + ' - Ép. ' + episode.number }) %>
+<% const v = epInfo(episode); %>
+
+<a href="/anime/<%= anime.id %>" class="muted">← <%= anime.title %></a>
+<h1>Épisode <%= episode.number %><%= episode.title ? ' - ' + episode.title : '' %></h1>
+
+<% if (v) { %>
+<div class="player-wrap">
+  <% if (v.type === 'iframe') { %>
+    <div class="embed">
+      <iframe src="<%= v.src %>" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+    </div>
+  <% } else { %>
+    <video class="player" controls playsinline preload="metadata" controlsList="nodownload">
+      <source src="<%= v.src %>">
+      Ton navigateur ne supporte pas la lecture vidéo.
+    </video>
+  <% } %>
+
+  <% if (v.download) { %>
+    <!-- Flèche visible pendant la lecture -->
+    <a class="dl-float" href="<%= v.download %>" target="_blank" rel="noopener" title="Télécharger l'épisode" aria-label="Télécharger l'épisode">⬇</a>
+  <% } %>
+</div>
+
+<% } %>
+
+<% if (epPhotos && epPhotos.length) { %>
+  <h2>📷 Photos (<%= epPhotos.length %>)</h2>
+  <div class="gallery">
+    <% epPhotos.forEach(m => { %>
+      <a href="<%= m.src %>" target="_blank" rel="noopener"><img src="<%= m.src %>" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+    <% }) %>
+  </div>
+<% } %>
+
+<div class="pill-row">
+  <span class="pill">👁 <strong><%= fmt(epViews) %></strong> vue<%= epViews > 1 ? 's' : '' %> sur cet épisode</span>
+  <span class="pill">🔥 <strong><%= fmt(animeViews) %></strong> personne<%= animeViews > 1 ? 's' : '' %> sur l'anime</span>
+  <% if (v) { %><span class="pill muted">Source : <%= v.source %></span><% } %>
+</div>
+
+<% if (!rated) { %>
+  <section class="review-card">
+    <h2>⭐ Ton avis compte !</h2>
+    <p class="muted">Donne ton avis sur <strong><%= anime.title %></strong> pour débloquer la suite. Pas d'avis, pas de suite 😉</p>
+    <form method="POST" action="/anime/<%= anime.id %>/avis" class="review-form">
+      <input type="hidden" name="next" value="<%= nextEp ? '/watch/' + nextEp.id : '/anime/' + anime.id %>">
+      <%- include('partials/stars-input') %>
+      <textarea name="content" maxlength="1000" placeholder="Ton avis en quelques mots (optionnel)"></textarea>
+      <button class="btn"><%= nextEp ? 'Valider et passer à la suite ▶' : 'Valider mon avis' %></button>
+    </form>
+  </section>
+<% } else if (nextEp) { %>
+  <p class="btn-row"><a class="btn" href="/watch/<%= nextEp.id %>">Épisode suivant ▶</a></p>
+<% } %>
+
+<% if (v) { %>
+<p class="btn-row">
+  <% if (v.download) { %>
+    <a class="btn" href="<%= v.download %>" target="_blank" rel="noopener" download>⬇ Télécharger l'épisode</a>
+  <% } else { %>
+    <span class="muted small">Le téléchargement n'est pas disponible pour cet épisode.</span>
+  <% } %>
+</p>
+
+<% } %>
+<p class="muted small ios-tip" style="display:none">
+  📱 iPhone : le fichier arrive dans l'app <strong>Fichiers</strong> (dossier Téléchargements).
+  Pour l'avoir dans la Galerie : ouvre-le, appuie sur Partager, puis « Enregistrer la vidéo ».
+</p>
+
+<h2>Autres épisodes</h2>
+<div class="episodes">
+  <% episodes.forEach(e => { %>
+    <% if (!rated && e.id !== episode.id) { %>
+      <a class="ep locked" href="/anime/<%= anime.id %>/avis?next=<%= encodeURIComponent('/watch/' + e.id) %>">🔒 Ép. <%= e.number %></a>
+    <% } else { %>
+      <a class="ep <%= e.id === episode.id ? 'active' : '' %>" href="/watch/<%= e.id %>">Ép. <%= e.number %></a>
+    <% } %>
+  <% }) %>
+</div>
+
+<script>
+  if (/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    document.querySelector('.ios-tip').style.display = 'block';
+  }
+</script>
+
+<%- include('partials/footer') %>

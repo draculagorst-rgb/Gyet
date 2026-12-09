@@ -1,0 +1,30 @@
+<%- include('partials/header', { title: 'Formulaire anime' }) %>
+<h1><%= anime && anime.id ? 'Modifier' : 'Nouvel' %> anime</h1>
+
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="POST"
+      action="<%= anime && anime.id ? '/admin/anime/' + anime.id : '/admin/anime' %>" enctype="multipart/form-data" class="auth-form wide">
+  <input name="title" placeholder="Titre" value="<%= anime && anime.title ? anime.title : '' %>" required>
+  <textarea name="synopsis" placeholder="Synopsis" rows="5"><%= anime && anime.synopsis ? anime.synopsis : '' %></textarea>
+  <input name="genres" placeholder="Thèmes séparés par des virgules (Combat, Magie, Isekai)" value="<%= anime && anime.genres ? anime.genres : '' %>">
+  <p class="muted small">Chaque thème crée une rangée sur l'accueil : les animes avec le même thème (ex. Combat, Magie, Isekai) sont regroupés ensemble.</p>
+  <input type="number" name="year" placeholder="Année" value="<%= anime && anime.year ? anime.year : '' %>">
+  <select name="status">
+    <% ['En cours', 'Terminé'].forEach(s => { %>
+      <option <%= anime && anime.status === s ? 'selected' : '' %>><%= s %></option>
+    <% }) %>
+  </select>
+  <% const upCover = anime && anime.cover && anime.cover.startsWith('/media/'); %>
+  <% if (upCover) { %>
+    <img src="<%= anime.cover %>" alt="Couverture actuelle" style="width:110px;border-radius:10px">
+    <label class="small"><input type="checkbox" name="keep_cover" value="1" style="width:auto" checked> Garder l'image actuelle</label>
+  <% } %>
+  <label class="muted small">Image de couverture depuis ta galerie</label>
+  <input type="file" name="coverfile" accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
+  <label class="muted small">ou lien de l'image (https://files.catbox.moe/xxxx.jpg)</label>
+  <input type="url" name="cover" placeholder="https://files.catbox.moe/xxxx.jpg" value="<%= anime && anime.cover && !upCover ? anime.cover : '' %>">
+  <p class="muted small">Une image choisie dans ta galerie passe avant le lien.</p>
+  <button class="btn">Enregistrer</button>
+</form>
+<%- include('partials/footer') %>

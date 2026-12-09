@@ -1,0 +1,14 @@
+<%- include('partials/header', { title: 'Inscription' }) %>
+<div class="auth-tabs">
+  <a href="/login" class="">Connexion</a>
+  <a href="/register" class="active">Inscription</a>
+</div>
+<form method="POST" action="/register" class="auth-form">
+  <h1>Inscription</h1>
+  <% if (error) { %><p class="error"><%= error %></p><% } %>
+  <input name="username" placeholder="Nom" required minlength="3" autocomplete="username">
+  <input type="password" name="password" placeholder="Code (4 caractères minimum)" required minlength="4" autocomplete="new-password">
+  <button class="btn">Créer mon compte</button>
+  <p class="muted small">Déjà un compte ? <a href="/login"><u>Connecte-toi</u></a></p>
+</form>
+<%- include('partials/footer') %>

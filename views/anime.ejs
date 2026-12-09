@@ -1,0 +1,93 @@
+<%- include('partials/header', { title: anime.title }) %>
+
+<% const watched = new Set(watchedIds || []); %>
+<section class="detail">
+  <img class="cover" src="<%= anime.cover || '/no-cover.svg' %>" alt="<%= anime.title %>">
+  <div>
+    <h1><%= anime.title %></h1>
+    <p class="muted"><%= anime.genres %> • <%= anime.year || '?' %> • <%= anime.status %></p>
+    <div class="pill-row">
+      <span class="pill">⭐ <strong><%= anime.avg_score || '–' %></strong>/5 · <%= anime.votes %> avis</span>
+      <span class="pill">👁 <strong><%= fmt(anime.views) %></strong> personne<%= anime.views > 1 ? 's' : '' %> ont regardé</span>
+      <span class="pill">🎞️ <%= anime.ep_count %> épisode<%= anime.ep_count > 1 ? 's' : '' %></span>
+    </div>
+    <p><%= anime.synopsis %></p>
+
+    <% if (user) { %>
+      <% if (myRating) { %>
+        <form method="POST" action="/anime/<%= anime.id %>/rate" class="inline-form">
+          <label>Ma note :</label>
+          <select name="score">
+            <% for (let i = 5; i >= 1; i--) { %>
+              <option value="<%= i %>" <%= myRating === i ? 'selected' : '' %>><%= i %> ★</option>
+            <% } %>
+          </select>
+          <button class="btn">Modifier</button>
+        </form>
+      <% } else if (!needsReview) { %>
+        <p class="muted small">Regarde un épisode, puis donne ton avis pour débloquer la suite.</p>
+      <% } %>
+    <% } else { %>
+      <p class="muted small"><a href="/login"><u>Connecte-toi</u></a> pour regarder, noter et commenter.</p>
+    <% } %>
+  </div>
+</section>
+
+<% if (needsReview) { %>
+  <div class="gate-banner">
+    <span>🔒 <strong>Une dernière étape !</strong> Donne ton avis sur <em><%= anime.title %></em> pour débloquer les prochains épisodes.</span>
+    <a class="btn" href="/anime/<%= anime.id %>/avis">Donner mon avis</a>
+  </div>
+<% } %>
+
+<h2>Épisodes</h2>
+<div class="ep-list">
+  <% if (!episodes.length) { %><p class="muted">Aucun épisode pour le moment.</p><% } %>
+  <% episodes.forEach(e => { const v = epInfo(e); const locked = needsReview && !watched.has(e.id); %>
+    <div class="ep-row">
+      <% if (locked) { %>
+        <a class="ep locked" href="/anime/<%= anime.id %>/avis?next=<%= encodeURIComponent('/watch/' + e.id) %>">
+          <span>🔒 Épisode <%= e.number %><%= e.title ? ' - ' + e.title : '' %></span>
+          <small>Avis requis</small>
+        </a>
+      <% } else { %>
+        <a class="ep" href="/watch/<%= e.id %>"><%= v ? '▶' : '📷' %> Épisode <%= e.number %><%= e.title ? ' - ' + e.title : '' %><%= epPhotoCount[e.id] ? ' · ' + epPhotoCount[e.id] + ' photo' + (epPhotoCount[e.id] > 1 ? 's' : '') : '' %></a>
+        <% if (user && v && v.download) { %>
+          <a class="ep dl" href="<%= v.download %>" target="_blank" rel="noopener" title="Télécharger">⬇</a>
+        <% } %>
+      <% } %>
+    </div>
+  <% }) %>
+</div>
+
+<% if (photos && photos.length) { %>
+  <h2>📷 Photos (<%= photos.length %>)</h2>
+  <div class="gallery">
+    <% photos.forEach(m => { %>
+      <a href="<%= m.src %>" target="_blank" rel="noopener"><img src="<%= m.src %>" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+    <% }) %>
+  </div>
+<% } %>
+
+<h2>Commentaires</h2>
+<% if (user) { %>
+  <form method="POST" action="/anime/<%= anime.id %>/comment" class="comment-form">
+    <textarea name="content" maxlength="1000" placeholder="Ton avis..." required></textarea>
+    <button class="btn">Publier</button>
+  </form>
+<% } %>
+
+<% comments.forEach(c => { %>
+  <div class="comment">
+    <strong><%= c.username %></strong>
+    <span class="muted small"><%= c.created_at %></span>
+    <p><%= c.content %></p>
+    <% if (user && ['admin','owner'].includes(user.role)) { %>
+      <form method="POST" action="/comment/<%= c.id %>/delete">
+        <button class="link-danger">Supprimer</button>
+      </form>
+    <% } %>
+  </div>
+<% }) %>
+
+<%- include('partials/footer') %>

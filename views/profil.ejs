@@ -1,0 +1,39 @@
+<%- include('partials/header', { title: 'Mon profil' }) %>
+<h1>👤 Mon profil</h1>
+<% if (ok) { %><p class="notice"><%= ok %></p><% } %>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="POST" action="/profil" enctype="multipart/form-data" class="auth-form wide" id="profForm">
+  <div class="avatar-edit">
+    <div class="big"><% if (p.avatar) { %><img src="<%= p.avatar %>" alt="" referrerpolicy="no-referrer"><% } else { %><%= Array.from(p.username)[0].toUpperCase() %><% } %></div>
+    <div>
+      <strong><%= p.username %></strong><br>
+      <a class="muted small" href="/c/u/<%= encodeURIComponent(p.username) %>">Voir mon profil public</a>
+    </div>
+  </div>
+
+  <label class="muted small">Photo de profil depuis tes fichiers (3 Mo max)</label>
+  <input type="file" name="avatar_file" accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
+  <label class="muted small">ou lien de la photo</label>
+  <input type="url" name="avatar_url" placeholder="https://files.catbox.moe/xxxx.jpg" value="<%= p.avatar && !p.avatar.startsWith('/avatar/') ? p.avatar : '' %>">
+  <% if (p.avatar) { %><label class="small"><input type="checkbox" name="remove_avatar" value="1" style="width:auto"> Retirer ma photo</label><% } %>
+
+  <label class="muted small">Pseudo</label>
+  <input name="username" value="<%= p.username %>" minlength="3" maxlength="30" required>
+
+  <label class="muted small">Description (300 caractères max)</label>
+  <textarea name="bio" rows="4" maxlength="300" placeholder="Parle un peu de toi..."><%= p.bio %></textarea>
+
+  <label class="muted small">Compte WhatsApp (facultatif)</label>
+  <input name="whatsapp" inputmode="tel" placeholder="Ex. 50937000000 (avec l'indicatif du pays)" value="<%= p.whatsapp || '' %>">
+  <p class="muted small">Si tu l'ajoutes, un bouton « WhatsApp » apparaît sur ton profil et tout le monde peut voir ton numéro. Laisse vide pour ne rien afficher.</p>
+
+  <button class="btn" id="profBtn">Enregistrer</button>
+</form>
+<script>
+  document.getElementById('profForm').addEventListener('submit', function () {
+    var b = document.getElementById('profBtn');
+    b.disabled = true; b.textContent = 'Enregistrement…';
+  });
+</script>
+<%- include('partials/footer') %>

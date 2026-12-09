@@ -1,0 +1,19 @@
+<%- include('partials/header', { title: 'Paramètres' }) %>
+<a href="/admin" class="muted">← Retour</a>
+<h1>⚙ Paramètres</h1>
+<% if (ok) { %><p class="notice"><%= ok %></p><% } %>
+
+<form method="POST" action="/admin/settings" class="auth-form wide">
+  <h2>Noms des espaces</h2>
+  <label class="muted small">Espace 1 (animes)</label>
+  <input name="space_anime" maxlength="40" value="<%= spaces.anime %>" placeholder="<%= defaults.anime %>" required>
+  <label class="muted small">Espace 2 (communauté)</label>
+  <input name="space_community" maxlength="40" value="<%= spaces.community %>" placeholder="<%= defaults.community %>" required>
+  <% if (user.role === 'owner') { %>
+    <h2>🚀 Boost</h2>
+    <label class="small"><input type="checkbox" name="boost_admins" value="1" style="width:auto" <%= boostAdmins ? 'checked' : '' %>> Autoriser aussi les autres admins</label>
+    <p class="muted small">Décoché : toi seul peux booster et personne d'autre ne voit cette fonction.</p>
+  <% } %>
+  <button class="btn">Enregistrer</button>
+</form>
+<%- include('partials/footer') %>

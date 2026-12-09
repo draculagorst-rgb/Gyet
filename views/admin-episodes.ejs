@@ -1,0 +1,115 @@
+<%- include('partials/header', { title: 'Épisodes' }) %>
+<a href="/admin" class="muted">← Retour</a>
+<h1>Épisodes : <%= anime.title %></h1>
+
+<% if (ok) { %><p class="notice"><%= ok %></p><% } %>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form method="POST" action="/admin/anime/<%= anime.id %>/episodes" enctype="multipart/form-data" class="auth-form wide" id="epForm">
+  <input type="number" name="number" placeholder="Numéro de l'épisode" min="1" required>
+  <input name="title" placeholder="Titre (optionnel)">
+
+  <p class="muted small"><strong>Vidéo : facultative.</strong> Tu peux ajouter seulement des photos, ou seulement une vidéo, ou les deux.</p>
+  <label class="muted small">Vidéo depuis ta galerie (mp4, webm, mov, m4v · max <%= maxVideoMb %> Mo)</label>
+  <input type="file" name="file" accept="video/*,.mp4,.webm,.mov,.m4v">
+
+  <label class="muted small">ou lien pour REGARDER la vidéo</label>
+  <input type="url" name="video" placeholder="https://files.catbox.moe/xxxx.mp4">
+
+  <label class="muted small">Lien de TÉLÉCHARGEMENT (optionnel, pour un lien)</label>
+  <input type="url" name="download_url" placeholder="Laisse vide pour utiliser le même lien que la vidéo">
+
+  <p class="muted small">
+    Liens acceptés pour regarder : <strong>Catbox</strong> (.mp4), <strong>Google Drive</strong> (partage « Tous les utilisateurs disposant du lien »),
+    <strong>YouTube</strong>, <strong>Streamable</strong>, <strong>Dailymotion</strong> ou tout lien direct .mp4.
+    Le lien de téléchargement peut être le même ou un autre, il ouvre le téléchargement directement.
+  </p>
+  <label class="muted small">Photos de l'épisode depuis ta galerie (autant que tu veux)</label>
+  <input type="file" name="photos" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
+  <label class="muted small">et/ou liens de photos (un par ligne)</label>
+  <textarea name="links" rows="3" placeholder="https://files.catbox.moe/photo1.jpg"></textarea>
+  <p class="muted small">Une vidéo choisie dans ta galerie passe avant le lien. Pour un fichier envoyé, le téléchargement est automatique.</p>
+  <button class="btn" id="epBtn">Ajouter l'épisode</button>
+</form>
+
+<table class="table">
+  <tr><th>#</th><th>Titre</th><th>Vidéo</th><th>Téléchargement</th><th></th></tr>
+  <% episodes.forEach(e => { const v = epInfo(e); %>
+    <tr>
+      <td><%= e.number %></td>
+      <td><%= e.title || '-' %></td>
+      <td class="small"><% if (v) { %><a href="<%= e.file ? v.src : e.video %>" target="_blank" rel="noopener"><%= v.source %></a><% } else { %><span class="muted">Photos seulement</span><% } %></td>
+      <td>
+        <% if (!v) { %>
+          <span class="muted small">-</span>
+        <% } else if (e.file) { %>
+          <span class="muted small">Automatique</span>
+        <% } else { %>
+          <form method="POST" action="/admin/episode/<%= e.id %>/download" class="dl-edit">
+            <input type="url" name="download_url" value="<%= e.download_url || '' %>" placeholder="<%= v && v.download ? 'Par défaut : même lien' : 'Aucun' %>">
+            <button class="btn small-btn">OK</button>
+          </form>
+        <% } %>
+      </td>
+      <td>
+        <form method="POST" action="/admin/episode/<%= e.id %>/delete" onsubmit="return confirm('Supprimer cet épisode ?')">
+          <button class="link-danger">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+    <tr>
+      <td></td>
+      <td colspan="4">
+        <details>
+          <summary class="muted small">📷 Photos de l'épisode (<%= (epPhotos[e.id] || []).length %>) · ajouter / gérer</summary>
+          <div class="gallery" style="margin-top:10px">
+            <% (epPhotos[e.id] || []).forEach(m => { %>
+              <div>
+                <a href="<%= m.src %>" target="_blank" rel="noopener"><img src="<%= m.src %>" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+                <form method="POST" action="/admin/photo/<%= m.id %>/delete" onsubmit="return confirm('Supprimer cette photo ?')"><button class="link-danger">Supprimer</button></form>
+              </div>
+            <% }) %>
+          </div>
+          <form method="POST" action="/admin/episode/<%= e.id %>/photos" enctype="multipart/form-data" class="auth-form wide">
+            <input type="file" name="files" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
+            <textarea name="links" rows="2" placeholder="ou liens de photos (un par ligne)"></textarea>
+            <button class="btn small-btn">Ajouter à l'épisode</button>
+          </form>
+        </details>
+      </td>
+    </tr>
+  <% }) %>
+</table>
+
+<h2>📷 Photos de l'anime (<%= photos.length %>)</h2>
+<form method="POST" action="/admin/anime/<%= anime.id %>/photos" enctype="multipart/form-data" class="auth-form wide" id="photoForm">
+  <label class="muted small">Autant de photos que tu veux, depuis ta galerie</label>
+  <input type="file" name="files" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
+  <label class="muted small">et/ou des liens d'images (un par ligne)</label>
+  <textarea name="links" rows="4" placeholder="https://files.catbox.moe/photo1.jpg&#10;https://files.catbox.moe/photo2.jpg"></textarea>
+  <p class="muted small">Pas de limite de nombre · max <%= maxImageMb %> Mo par photo. Tu peux recommencer autant de fois que tu veux.</p>
+  <button class="btn" id="photoBtn">Ajouter les photos</button>
+</form>
+
+<% if (photos.length) { %>
+  <div class="gallery">
+    <% photos.forEach(m => { %>
+      <div>
+        <a href="<%= m.src %>" target="_blank" rel="noopener"><img src="<%= m.src %>" alt="" loading="lazy" referrerpolicy="no-referrer"></a>
+        <form method="POST" action="/admin/photo/<%= m.id %>/delete" onsubmit="return confirm('Supprimer cette photo ?')">
+          <button class="link-danger">Supprimer</button>
+        </form>
+      </div>
+    <% }) %>
+  </div>
+<% } else { %>
+  <p class="muted">Aucune photo pour le moment.</p>
+<% } %>
+
+<script>
+  ['epForm:epBtn', 'photoForm:photoBtn'].forEach(function (p) {
+    var ids = p.split(':'), f = document.getElementById(ids[0]), b = document.getElementById(ids[1]);
+    f.addEventListener('submit', function () { b.disabled = true; b.textContent = 'Envoi en cours… ne ferme pas la page'; });
+  });
+</script>
+<%- include('partials/footer') %>
