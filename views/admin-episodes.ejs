@@ -81,7 +81,7 @@
   <% }) %>
 </table>
 
-<h2>📷 Photos de l'anime (<%= photos.length %>)</h2>
+<h2>📷 Photos de la vidéo (<%= photos.length %>)</h2>
 <form method="POST" action="/admin/anime/<%= anime.id %>/photos" enctype="multipart/form-data" class="auth-form wide" id="photoForm">
   <label class="muted small">Autant de photos que tu veux, depuis ta galerie</label>
   <input type="file" name="files" multiple accept="image/*,.jpg,.jpeg,.png,.webp,.gif">
