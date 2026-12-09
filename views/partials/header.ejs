@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Queen Dada</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<nav class="nav">
+  <a href="/" class="logo">
+    <img src="/logo.png" alt="Queen Dada" class="logo-img" width="48" height="48">
+    <span class="logo-text">
+      Queen Dada
+      <small class="powered">CREATE BY Mr Dracula Dev</small>
+    </span>
+  </a>
+  <div class="nav-links">
+    <a href="/"><%= spaces.anime %></a>
+    <a href="/c"><%= spaces.community %></a>
+    <% if (user) { %>
+      <% if (['admin','owner'].includes(user.role)) { %><a href="/admin">Admin</a><% } %>
+      <a href="/profil" class="muted" title="Mon profil"><%= user.username %></a>
+      <a href="/logout">Déconnexion</a>
+    <% } else { %>
+      <a href="/login">Connexion</a>
+      <a href="/register" class="btn">Inscription</a>
+    <% } %>
+  </div>
+</nav>
+<main class="container">
